@@ -1,0 +1,5 @@
+setup,reformer,n,recall@10,mrr@10
+A. Direct (mono),R0_raw,29,0.0,0.0
+B. Reformulated (mono),R1_concat,29,0.8966,0.796
+C. Cross-lingual raw,R0_raw,41,0.0,0.0
+D. Combined (full),R1_concat,41,0.9756,0.9411

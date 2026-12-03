@@ -1,0 +1,4 @@
+comparison,n_items,delta,ci95,p_value
+"dense-ft vs dense-zs (cross-lingual Recall@10, single-turn)",16200,-0.0067,"[-0.0125, -0.0008]",0.026
+"R1_concat vs R0_raw (cross-lingual sessions, Recall@10)",41,0.9756,"[0.9268, 1.0]",0.0
+dense+rerank vs dense (Recall@10),600,0.0908,"[0.0625, 0.1192]",0.0

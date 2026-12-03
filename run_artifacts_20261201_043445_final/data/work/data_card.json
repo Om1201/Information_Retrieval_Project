@@ -1,0 +1,60 @@
+{
+  "dataset": "mMARCO (Google translation variant)",
+  "source": "https://huggingface.co/datasets/unicamp-dl/mmarco",
+  "license": "MS MARCO terms of use (non-commercial research)",
+  "languages": [
+    "en",
+    "es",
+    "fr",
+    "ru",
+    "ar",
+    "hi"
+  ],
+  "corpus_size_per_lang": 736819,
+  "corpus_sample_stride": 12,
+  "n_eval_queries": 540,
+  "n_train_pool_queries": 102,
+  "n_judged_queries_devsmall": 6980,
+  "max_gold_per_query": 4,
+  "n_triples_streamed": 200000,
+  "sample_query_parallel_texts": {
+    "en": " Androgen receptor define",
+    "es": " Definición del receptor de andrógenos",
+    "fr": " Définition du récepteur aux androgènes",
+    "ru": "Рецепторы андрогенов определяют",
+    "ar": "تحديد مستقبلات الاندروجين",
+    "hi": "एण्ड्रोजन रिसेप्टर परिभाषित"
+  },
+  "script_check": {
+    "en": {
+      "query_script": "latin",
+      "passage_script": "latin",
+      "expected": "latin"
+    },
+    "es": {
+      "query_script": "latin",
+      "passage_script": "latin",
+      "expected": "latin"
+    },
+    "fr": {
+      "query_script": "latin",
+      "passage_script": "latin",
+      "expected": "latin"
+    },
+    "ru": {
+      "query_script": "cyrillic",
+      "passage_script": "cyrillic",
+      "expected": "cyrillic"
+    },
+    "ar": {
+      "query_script": "arabic",
+      "passage_script": "arabic",
+      "expected": "arabic"
+    },
+    "hi": {
+      "query_script": "devanagari",
+      "passage_script": "devanagari",
+      "expected": "devanagari"
+    }
+  }
+}

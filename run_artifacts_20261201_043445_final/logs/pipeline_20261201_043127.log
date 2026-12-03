@@ -1,0 +1,18 @@
+[2026-12-01 04:31:27] run 20261201_043127 | workdir /home/aikosh | python 3.11.6
+[2026-12-01 04:31:27] full log file: /home/aikosh/logs/pipeline_20261201_043127.log
+[2026-12-01 04:31:27] utilities ready: cell(), progress(), artifact(), logging OK
+[2026-12-01 04:32:06] CELL 0.2 | Install dependencies | START
+[2026-12-01 04:32:41] ALIVE | CELL 0.2 | Install dependencies | 0:34 elapsed
+[2026-12-01 04:33:11] ALIVE | CELL 0.2 | Install dependencies | 1:04 elapsed
+[2026-12-01 04:33:19] torch 2.10.0+cu128 already installed (cuda=True)
+[2026-12-01 04:33:19] pip install transformers<5 sentence-transformers<6 peft sentencepiece protobuf accelerate matplotlib pandas numpy scipy tqdm requests huggingface_hub ipywidgets
+[2026-12-01 04:33:41] ALIVE | CELL 0.2 | Install dependencies | 1:34 elapsed
+[2026-12-01 04:34:11] ALIVE | CELL 0.2 | Install dependencies | 2:04 elapsed
+[2026-12-01 04:34:29] pip stderr (tail): [31mERROR: Could not install packages due to an OSError: [Errno 13] Permission denied: '/opt/conda/lib/python3.11/site-packages/huggingface_hub/__init__.py'
+Consider using the `--user` option or check the permissions.
+[0m[31m
+[0m
+[1m[[0m[34;49mnotice[0m[1;39;49m][0m[39;49m A new release of pip is available: [0m[31;49m26.0.1[0m[39;49m -> [0m[32;49m26.3[0m
+[1m[[0m[34;49mnotice[0m[1;39;49m][0m[39;49m To update, run: [0m[32;49mpip install --upgrade pip[0m
+
+[2026-12-01 04:34:29] CELL 0.2 | Install dependencies | ERROR after 143.1s: RuntimeError('pip install failed: transformers<5 sentence-transformers<6 peft sentencepiece protobuf accelerate matplotlib pandas numpy scipy tqdm requests huggingface_hub ipywidgets')

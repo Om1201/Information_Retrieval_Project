@@ -1,0 +1,13 @@
+{
+  "collected_at": "2026-12-01T16:36:48",
+  "host": "scn61-mn",
+  "python": "3.11.6",
+  "cpu_count": 256,
+  "VmRSS": "18915064 kB",
+  "disk_free_gb": 9229831.5,
+  "run_id": "20261201_043445",
+  "variant": "kaggle",
+  "n_eval_qids": 540,
+  "torch": "2.10.0+cu128",
+  "cuda_available": true
+}

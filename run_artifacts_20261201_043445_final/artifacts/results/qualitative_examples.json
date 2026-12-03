@@ -1,0 +1,182 @@
+[
+  {
+    "session_id": "clm-20261201_043445-00093",
+    "query_lang": "en",
+    "corpus_lang": "ar",
+    "session_type": "cross_lingual",
+    "turns": [
+      {
+        "role": "user",
+        "lang": "en",
+        "text": "tell me about this topic (what is an for generic substitution)"
+      },
+      {
+        "role": "system",
+        "lang": "en",
+        "text": "الطب العام هو دواء مشابه للطب الأصلي الذي يحمل اسم العلامة التجارية ، ويحتوي على نفس المواد الفعالة ولكن سيكون له اسم مختلف (ولكن غالبًا ما يكون مشابهًا)"
+      },
+      {
+        "role": "user",
+        "lang": "en",
+        "text": "and what about its main effects?"
+      }
+    ],
+    "gold_standalone_query": "what is an for generic substitution",
+    "reform_R0": "and what about its main effects?",
+    "reform_R1": "tell me about this topic (what is an for generic substitution) الطب العام هو دواء مشابه للطب الأصلي الذي يحمل اسم العلامة التجارية ، ويحتوي على نفس المواد الفعالة ولكن سيكون له اسم مختلف (ولكن غالبًا ما يكون مشابهًا) and what about its main effects?",
+    "reform_R2": "What are the main effects of the drug?",
+    "gold_pid": 7544784,
+    "rank_gold_bm25_top100": null,
+    "rank_gold_dense_ft_top100": null
+  },
+  {
+    "session_id": "clm-20261201_043445-00137",
+    "query_lang": "es",
+    "corpus_lang": "ru",
+    "session_type": "cross_lingual",
+    "turns": [
+      {
+        "role": "user",
+        "lang": "es",
+        "text": "tell me about this topic (¿Cuándo salió el primer audi rs4 modelo 1994?)"
+      },
+      {
+        "role": "system",
+        "lang": "es",
+        "text": "1 Первая модель Audi RS была выпущена в 1994 году вместе с выпуском RS2 Avant"
+      },
+      {
+        "role": "user",
+        "lang": "es",
+        "text": "and what about its main effects?"
+      }
+    ],
+    "gold_standalone_query": "¿Cuándo salió el primer audi rs4 modelo 1994?",
+    "reform_R0": "and what about its main effects?",
+    "reform_R1": "tell me about this topic (¿Cuándo salió el primer audi rs4 modelo 1994?) 1 Первая модель Audi RS была выпущена в 1994 году вместе с выпуском RS2 Avant and what about its main effects?",
+    "reform_R2": "Audi RS 4 1994 modelo efectos principales",
+    "gold_pid": 7964700,
+    "rank_gold_bm25_top100": null,
+    "rank_gold_dense_ft_top100": null
+  },
+  {
+    "session_id": "clm-20261201_043445-00245",
+    "query_lang": "fr",
+    "corpus_lang": "en",
+    "session_type": "cross_lingual",
+    "turns": [
+      {
+        "role": "user",
+        "lang": "fr",
+        "text": "tell me about this topic (chanter brûle-t-il des calories)"
+      },
+      {
+        "role": "system",
+        "lang": "fr",
+        "text": "Any activity burns calories"
+      },
+      {
+        "role": "user",
+        "lang": "fr",
+        "text": "and what about its main effects?"
+      }
+    ],
+    "gold_standalone_query": "chanter brûle-t-il des calories",
+    "reform_R0": "and what about its main effects?",
+    "reform_R1": "tell me about this topic (chanter brûle-t-il des calories) Any activity burns calories and what about its main effects?",
+    "reform_R2": "What is the main effect of burning calories through activities?",
+    "gold_pid": 7752528,
+    "rank_gold_bm25_top100": null,
+    "rank_gold_dense_ft_top100": null
+  },
+  {
+    "session_id": "clm-20261201_043445-00355",
+    "query_lang": "ru",
+    "corpus_lang": "en",
+    "session_type": "cross_lingual",
+    "turns": [
+      {
+        "role": "user",
+        "lang": "ru",
+        "text": "tell me about this topic (какой город построить центр Шанайа Твейн)"
+      },
+      {
+        "role": "system",
+        "lang": "ru",
+        "text": "Shania Twain Centre in Timmins is demolished"
+      },
+      {
+        "role": "user",
+        "lang": "ru",
+        "text": "and what about its main effects?"
+      }
+    ],
+    "gold_standalone_query": "какой город построить центр Шанайа Твейн",
+    "reform_R0": "and what about its main effects?",
+    "reform_R1": "tell me about this topic (какой город построить центр Шанайа Твейн) Shania Twain Centre in Timmins is demolished and what about its main effects?",
+    "reform_R2": "Какие основные эффекты могут быть вызваны строительством центра Шанайа Твейн?",
+    "gold_pid": 7114596,
+    "rank_gold_bm25_top100": null,
+    "rank_gold_dense_ft_top100": null
+  },
+  {
+    "session_id": "clm-20261201_043445-00409",
+    "query_lang": "ar",
+    "corpus_lang": "hi",
+    "session_type": "cross_lingual",
+    "turns": [
+      {
+        "role": "user",
+        "lang": "ar",
+        "text": "tell me about this topic (ما الفرق بين عاصفة شتوية وعاصفة ثلجية)"
+      },
+      {
+        "role": "system",
+        "lang": "ar",
+        "text": "एक बर्फ़ीले तूफ़ान और सर्दियों के तूफान के बीच का अंतर हवाओं की उपस्थिति और ताकत में निहित है। बर्फ़ीला तूफ़ान तेज हवाओं के साथ बड़े पैमाने पर बर्फीले तूफान हैं।"
+      },
+      {
+        "role": "user",
+        "lang": "ar",
+        "text": "and what about its main effects?"
+      }
+    ],
+    "gold_standalone_query": "ما الفرق بين عاصفة شتوية وعاصفة ثلجية",
+    "reform_R0": "and what about its main effects?",
+    "reform_R1": "tell me about this topic (ما الفرق بين عاصفة شتوية وعاصفة ثلجية) एक बर्फ़ीले तूफ़ान और सर्दियों के तूफान के बीच का अंतर हवाओं की उपस्थिति और ताकत में निहित है। बर्फ़ीला तूफ़ान तेज हवाओं के साथ बड़े पैमाने पर बर्फीले तूफान हैं। and what about its main effects?",
+    "reform_R2": "ما هي الأثر的主要 effects?",
+    "gold_pid": 7250988,
+    "rank_gold_bm25_top100": null,
+    "rank_gold_dense_ft_top100": null
+  },
+  {
+    "session_id": "clm-20261201_043445-00575",
+    "query_lang": "hi",
+    "corpus_lang": "en",
+    "session_type": "cross_lingual",
+    "turns": [
+      {
+        "role": "user",
+        "lang": "hi",
+        "text": "tell me about this topic (आप कितने समय तक ताजे अंडे रख सकते हैं)"
+      },
+      {
+        "role": "system",
+        "lang": "hi",
+        "text": "1 Eggs can remain edible for even longer than a month, but freshness (egg yolk that sits firm and high, and a thick viscous egg white) will be noticeably less after two weeks"
+      },
+      {
+        "role": "user",
+        "lang": "hi",
+        "text": "and what about its main effects?"
+      }
+    ],
+    "gold_standalone_query": "आप कितने समय तक ताजे अंडे रख सकते हैं",
+    "reform_R0": "and what about its main effects?",
+    "reform_R1": "tell me about this topic (आप कितने समय तक ताजे अंडे रख सकते हैं) 1 Eggs can remain edible for even longer than a month, but freshness (egg yolk that sits firm and high, and a thick viscous egg white) will be noticeably less after two weeks and what about its main effects?",
+    "reform_R2": "What are the main effects of eggs?",
+    "gold_pid": 7368360,
+    "rank_gold_bm25_top100": null,
+    "rank_gold_dense_ft_top100": null
+  }
+]

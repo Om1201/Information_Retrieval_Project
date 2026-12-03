@@ -1,0 +1,27 @@
+{
+  "generated": 600,
+  "passed": 350,
+  "pass_rate": 0.583,
+  "by_lang": {
+    "en": 51,
+    "es": 62,
+    "fr": 60,
+    "ru": 59,
+    "ar": 64,
+    "hi": 54
+  },
+  "by_type": {
+    "monolingual": 188,
+    "cross_lingual": 162
+  },
+  "splits": {
+    "train": 210,
+    "dev": 70,
+    "test": 70
+  },
+  "judge_detail": {
+    "ctx_dep": 353,
+    "lang_ok": 600,
+    "anchor_ok": 597
+  }
+}

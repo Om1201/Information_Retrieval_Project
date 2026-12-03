@@ -1,0 +1,33 @@
+{
+  "n_judged": 600,
+  "n_passed": 350,
+  "by_query_lang": {
+    "en": 100,
+    "es": 100,
+    "fr": 100,
+    "ru": 100,
+    "ar": 100,
+    "hi": 100
+  },
+  "by_session_type": {
+    "monolingual": 300,
+    "cross_lingual": 300
+  },
+  "by_generator": {
+    "Qwen/Qwen2.5-0.5B-Instruct": 251,
+    "template-fallback": 349
+  },
+  "turns_histogram": {
+    "2": 128,
+    "3": 460,
+    "4": 8,
+    "5": 3,
+    "7": 1
+  },
+  "judge_true_counts": {
+    "ctx_dep": 353,
+    "lang_ok": 600,
+    "anchor_ok": 597,
+    "assumed": 349
+  }
+}
