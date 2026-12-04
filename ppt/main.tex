@@ -1,0 +1,514 @@
+% =====================================================================
+% Cross-Lingual Conversational Information Retrieval over mMARCO
+% IT550 course presentation -- 12 minutes, 16:9 Beamer
+% Compile:  tectonic main.tex   (or: xelatex main.tex)
+% =====================================================================
+\documentclass[aspectratio=169,11pt]{beamer}
+\usetheme{Madrid}
+\useoutertheme{infolines}
+
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{multirow}
+\usepackage{caption}
+\captionsetup{font=scriptsize,labelfont=bf,margin=0pt}
+\graphicspath{{images/}}
+
+\definecolor{dpublue}{HTML}{1B4F8A}
+\setbeamercolor{structure.fg}{fg=dpublue}
+\setbeamercolor{palette primary}{bg=dpublue!90!black, fg=white}
+\setbeamercolor{palette secondary}{bg=dpublue!70!black, fg=white}
+\setbeamercolor{palette tertiary}{bg=dpublue!50!black, fg=white}
+\setbeamercolor{frametitle}{bg=dpublue, fg=white}
+\setbeamercolor{title}{bg=dpublue, fg=white}
+\setbeamercolor{block title}{bg=dpublue!85!black, fg=white}
+\setbeamercolor{block body}{bg=dpublue!6, fg=black}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{caption}{\raggedright}
+
+% pipeline colors (as in the report)
+\definecolor{cdata}{HTML}{E8EEF7}
+\definecolor{csparse}{HTML}{FDEBD0}
+\definecolor{cdense}{HTML}{D5F0E3}
+\definecolor{cconv}{HTML}{F5D9EC}
+\definecolor{cfuse}{HTML}{FFF6C9}
+\definecolor{ceval}{HTML}{DADADA}
+
+\title[Cross-Lingual Conversational IR over mMARCO]{Cross-Lingual Conversational\\Information Retrieval over mMARCO}
+\subtitle{Six languages, four scripts: sparse, dense, hybrid, reformulated\\
+and re-ranked retrieval with statistical verification}
+\author[Dev Trivedi $\cdot$ Om Chavda]{Dev Trivedi (202301150) $\cdot$ Om Chavda (202301177)}
+\institute[IT550, DAIICT]{Information Retrieval (IT550)\\
+Dhirubhai Ambani Institute of ICT}
+\date{December 2026}
+
+\begin{document}
+
+% =====================================================================
+% 1. TITLE
+% =====================================================================
+\begin{frame}[plain]
+  \begin{center}
+    \includegraphics[width=2.1cm]{dau_logo.jpg}\\[0.35cm]
+    {\scriptsize Dhirubhai Ambani Institute of Information and Communication Technology}\\[0.55cm]
+    {\Large\bfseries Cross-Lingual Conversational\\[2pt] Information Retrieval over mMARCO}\\[0.4cm]
+    {\small Six languages and four scripts --- BM25, multilingual dense, hybrid fusion,\\
+     conversational reformulation, generative expansion and re-ranking}\\[0.5cm]
+    \begin{tabular}{rl}
+      \textbf{Course:} & Information Retrieval (IT550) --- Prof.\ Dr.\ Sandip Modha\\
+      \textbf{Submitted by:} & Dev Trivedi (202301150) $\cdot$ Om Chavda (202301177)\\
+      \textbf{Reference paper:} & Macmillan-Scott et al., arXiv:2511.19325\\
+      \textbf{Environment:} & NVIDIA A100-SXM4-40GB $\cdot$ PyTorch 2.10.0+cu128\\
+    \end{tabular}
+  \end{center}
+\end{frame}
+
+% =====================================================================
+% 2. INDEX
+% =====================================================================
+\begin{frame}{Index}
+  \vspace{2pt}
+  \begin{columns}[t]
+    \begin{column}{0.48\textwidth}
+      {\footnotesize\tableofcontents[hideallsubsections,sections={1-6}]}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      {\footnotesize\tableofcontents[hideallsubsections,sections={7-12}]}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =====================================================================
+\section{Motivation and Problem}
+% =====================================================================
+\begin{frame}{Overview: where classical search collapses}
+  Real search sessions fail classical retrieval at \textbf{two boundaries}:
+  \begin{block}{1. The cross-lingual / cross-script barrier}
+    A Hindi query in Devanagari against an English or Arabic corpus gets
+    \textbf{zero lexical overlap}: BM25 depends on exact token matching, so it
+    collapses whenever query and passage languages diverge.
+  \end{block}
+  \begin{block}{2. Context-dependent conversational follow-ups}
+    Users ask elliptical follow-ups --- \emph{``and what about its main
+    effects?''} --- that are unanswerable in isolation and may be
+    \textbf{code-switched} across languages inside one session.
+  \end{block}
+  \vspace{2pt}
+  \textbf{Task}: retrieve relevant passages over all $6\times6=36$
+  query$\rightarrow$corpus language pairs of mMARCO, and resolve multi-turn
+  follow-ups in monolingual and cross-lingual sessions.
+\end{frame}
+
+% =====================================================================
+\section{Reference Paper and Our Extension}
+% =====================================================================
+\begin{frame}{Reference paper: what it leaves open}
+  Macmillan-Scott et al.\ (\emph{Generative Query Expansion with
+  Multilingual LLMs for CLIR}, arXiv:2511.19325): pseudo-document
+  expansion with 4B--12B mLLMs, \textbf{single-turn} queries,
+  \textbf{BM25} lexical retrieval.
+  \vspace{4pt}
+  \begin{columns}[T]
+    \begin{column}{0.55\textwidth}
+      \begin{block}{Three gaps we address}
+        \begin{itemize}\small
+          \item Dense embedding retrieval untested
+          \item Translation vs.\ expansion effects not isolated
+                (\texttt{translate\_only} control missing)
+          \item Conversational queries and second-stage neural re-ranking
+                not explored
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \begin{block}{Our extension}
+        \begin{itemize}\small
+          \item 36-pair dense / hybrid grid
+          \item CL-mMARCO conversational layer
+          \item T+E vs.\ E+T with controls
+          \item Cross-encoder re-ranking
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =====================================================================
+\section{Objectives}
+% =====================================================================
+\begin{frame}{Objectives}
+  \begin{enumerate}\small
+    \item \textbf{Unified 36-pair CLIR benchmark} --- BM25, zero-shot dense
+          (multilingual-e5), LoRA fine-tuned dense, and RRF hybrid over all
+          36 pairs, scored with Recall@$k$, MRR@$k$, nDCG@$k$, MAP@$k$.
+    \item \textbf{CL-mMARCO} --- a synthesized, programmatically judged
+          multi-turn conversational layer anchored to judged
+          (query, gold passage) pairs.
+    \item \textbf{Reformulators R0--R3 vs} --- raw,
+          history concatenation, zero-shot LLM rewrite, LoRA mT5 rewrite,
+          under Setups A--D.
+    \item \textbf{Reference-paper reproduction} --- T+E vs.\ E+T ablation
+          with a compact Qwen2.5-0.5B generator, plus
+          \texttt{translate\_only} / \texttt{pseudo\_only} controls.
+    \item \textbf{Re-ranking + statistics} --- bge-reranker-v2-m3 over
+          top-50 candidates.
+  \end{enumerate}
+\end{frame}
+
+% =====================================================================
+\section{System Pipeline}
+% =====================================================================
+\begin{frame}{System pipeline: end-to-end overview}
+  \begin{center}
+  \resizebox{!}{5.1cm}{%
+  \begin{tikzpicture}[
+    font=\sffamily\small,
+    box/.style={draw=black!70, rounded corners=3pt, align=center,
+                inner sep=4pt, minimum width=3.0cm, minimum height=1.0cm,
+                line width=0.5pt},
+    data/.style   ={box, fill=cdata},
+    sparse/.style ={box, fill=csparse},
+    dense/.style  ={box, fill=cdense},
+    conv/.style   ={box, fill=cconv},
+    fuse/.style   ={box, fill=cfuse},
+    evalb/.style  ={box, fill=ceval, minimum width=5.0cm},
+    arrow/.style  ={-{Stealth[length=5pt]}, line width=0.6pt, black!75},
+    layer/.style  ={draw=black!25, dashed, rounded corners=4pt,
+                    fill=black!2, inner xsep=10pt, inner ysep=7pt},
+    layerlabel/.style={font=\sffamily\scriptsize\bfseries, text=black!60,
+                       rotate=90, anchor=south}
+  ]
+  \node[data] (mmarco) at (5.1,0)
+    {\textbf{mMARCO}\\ 6 languages\\ 736{,}819 passages/lang};
+  \node[conv] (sessions) at (10.2,0)
+    {\textbf{CL-mMARCO}\\ 600 sessions\\ (350 passed)};
+
+  \node[sparse] (gqe)   at (0,-2.6)
+    {\textbf{Research paper}\\ T+E / E+T};
+  \node[sparse] (bm25)  at (3.4,-2.6)
+    {\textbf{BM25}\\ 36 runs};
+  \node[dense]  (dense) at (6.8,-2.6)
+    {\textbf{multilingual-e5}\\ zero-shot + LoRA-ft};
+  \node[conv]   (reform) at (10.2,-2.6)
+    {\textbf{Reformulators}\\ R0\,/\,R1\,/\,R2\,/\,R3};
+
+  \node[fuse] (rrf)    at (5.1,-5.2)
+    {\textbf{RRF fusion}\\ 36 hybrid runs};
+  \node[fuse] (rerank) at (8.5,-5.2)
+    {\textbf{bge-reranker-v2-m3}\\ top-50};
+
+  \node[evalb] (eval) at (5.1,-7.6)
+    {\textbf{Evaluation harness}};
+
+  \begin{scope}[on background layer]
+    \node[layer, fit=(mmarco)(sessions)] (L1) {};
+    \node[layer, fit=(gqe)(bm25)(dense)(reform)] (L2) {};
+    \node[layer, fit=(rrf)(rerank)] (L3) {};
+    \node[layer, fit=(eval)] (L4) {};
+  \end{scope}
+  \node[layerlabel] at ($(L1.west)+(-0.1,0)$) {DATA};
+  \node[layerlabel] at ($(L2.west)+(-0.1,0)$) {RETRIEVAL};
+  \node[layerlabel] at ($(L3.west)+(-0.1,0)$) {FUSION / RERANK};
+  \node[layerlabel] at ($(L4.west)+(-0.1,0)$) {EVALUATION};
+
+  \draw[arrow] (mmarco.east) -- (sessions.west);
+  \draw[arrow] (mmarco.south) -- ++(0,-0.6) -| (bm25.north);
+  \draw[arrow] (mmarco.south) -- ++(0,-0.6) -| (dense.north);
+  \draw[arrow] (mmarco.south) -- ++(0,-0.6) -| (gqe.north);
+  \draw[arrow] (sessions.south) -- (reform.north);
+  \draw[arrow] (bm25.west) -- (gqe.east);
+  \draw[arrow] (bm25.south)  -- ++(0,-0.6) -| (rrf.north);
+  \draw[arrow] (dense.south) -- ++(0,-0.6) -| (rrf.north);
+  \draw[arrow] (dense.south) -- ++(0,-0.6) -| (rerank.north);
+  \draw[arrow] (reform.south) -- ++(0,-0.6) -| (rerank.north);
+  \draw[arrow] (rrf.south) -- (eval.north);
+  \draw[arrow] (rerank.south) -- ++(0,-0.6) -| ([xshift=1.2cm]eval.north);
+  \draw[arrow] (gqe.south) |- (eval.west);
+  \draw[arrow] (reform.east) -- ++(0.6,0) |- (eval.east);
+  \end{tikzpicture}}
+  \end{center}
+  \vspace{2pt}
+  {\scriptsize Colors: data / sparse+expansion / dense / conversational /
+  fusion+rerank / evaluation. One 40-stage notebook, one A100, 526 min.}
+\end{frame}
+
+% =====================================================================
+\section{Datasets}
+% =====================================================================
+\begin{frame}{Datasets: mMARCO + CL-mMARCO}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \begin{block}{mMARCO (natural layer)}
+        \begin{itemize}\small
+          \item 6 languages: en, es, fr, ru, ar, hi --- Latin, Cyrillic,
+                Arabic, Devanagari scripts
+          \item Stride-12 sampling: \textbf{736{,}819 aligned passages
+                per language}, passage IDs verified
+          \item 540 evaluation + 102 fine-tuning judged queries;
+                200k training triples streamed
+          \item Dense sub-corpus: shared 300k-pid window per language
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \begin{block}{CL-mMARCO (synthetic layer)}
+        \begin{itemize}\small
+          \item 600 sessions (100 / query language); 50\% monolingual,
+                50\% cross-lingual with code-switched system turns
+          \item Anchored to judged (query, gold passage) pairs
+          \item 4 judges: \texttt{ctx\_dep} 353/600,
+                \texttt{lang\_ok} 600/600, \texttt{anchor\_ok} 597/600,
+                \texttt{assumed} 349/600
+          \item \textbf{350 passed} $\rightarrow$ 210 / 70 / 70
+                train/dev/test (41 cross + 29 mono test)
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+  \vspace{4pt}
+  {\scriptsize Generator: Qwen2.5-0.5B-Instruct (251 sessions), template
+  fallback (349). Every session stores its gold standalone query and gold
+  passage ID.}
+\end{frame}
+
+% =====================================================================
+\section{Methodology}
+% =====================================================================
+\begin{frame}{Methodology: first-stage retrievers}
+  \begin{itemize}\small
+    \item \textbf{BM25} --- pure-Python inverted index, scipy-sparse,
+          $k_1{=}1.2$, $b{=}0.75$, Unicode \texttt{$\backslash$w+} tokenizer;
+          monolingual en$\rightarrow$en MRR@10 \textbf{0.434}
+    \item \textbf{Dense (zero-shot)} --- multilingual-e5-base (278M, 768-d),
+          \texttt{query:/passage:} prefixes, inner product over 300k
+          $\times$ 768 float32 matrices ($\approx$ 924 MB / language)
+    \item \textbf{Dense (LoRA)} --- $r{=}16$, $\alpha{=}32$, dropout 0.05 on
+          attention; 884{,}736 trainable params (0.32\%); InfoNCE with 10
+          cross-lingual in-batch negatives; 1{,}500 steps, best checkpoint by
+          probe MRR@10 (step 125)
+    \item \textbf{Hybrid} --- reciprocal rank fusion
+          $\mathrm{RRF}(p)=\sum_r (60+\mathrm{rank}_r(p))^{-1}$ merging BM25
+          and dense-ft lists, no score calibration needed
+  \end{itemize}
+  \vspace{2pt}
+  {\scriptsize All 36 pairs retrieved to depth 100 as TREC files; the same
+  Recall@$k$ / MRR@$k$ / nDCG@$k$ / MAP@$k$ harness scores every system.}
+\end{frame}
+
+% =====================================================================
+\section{Results: Single-Turn Grid}
+% =====================================================================
+\begin{frame}{Results I: single-turn retrieval, all 36 pairs}
+  \begin{columns}[T]
+    \begin{column}{0.50\textwidth}
+      {\small\bfseries Cross-lingual averages (6$\times$5 pairs)}\\[3pt]
+      \begin{tabular}{l@{\hspace{5pt}}cc@{\hspace{5pt}}cc}
+        \toprule
+        \textbf{System} & \textbf{MRR@10} & \textbf{R@10} & \textbf{Mono MRR} & \textbf{Mono R@10}\\
+        \midrule
+        BM25            & 0.037 & 0.064 & 0.280 & 0.421\\
+        Dense (zero-shot) & \textbf{0.446} & \textbf{0.629} & \textbf{0.636} & \textbf{0.837}\\
+        Dense (LoRA-ft) & 0.422 & 0.622 & 0.560 & 0.779\\
+        Hybrid (RRF)    & 0.318 & 0.579 & 0.454 & 0.723\\
+        \bottomrule
+      \end{tabular}\\[4pt]
+      \begin{itemize}\scriptsize
+        \item \textbf{Cross-lingual R@10}: dense 0.629 vs.\ BM25 0.064
+        \item BM25 returns \textbf{zero} relevant top-10 results for 93.6\%
+              of cross-lingual queries (33.6\% overall for dense-zs)
+        \item Script distance drives difficulty: same-script European pairs
+              0.59--0.63 MRR@10; hardest ar$\rightarrow$hi 0.332,
+              hi$\rightarrow$ar 0.338
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \centering
+      \includegraphics[width=0.86\textwidth]{heatmap_mrr10.png}\\[2pt]
+      {\scriptsize MRR@10 by language pair --- best single-turn system
+      (single-turn queries).}
+    \end{column}
+  \end{columns}
+\end{frame}
+% =====================================================================
+\section{Results: Conversational Layer}
+% =====================================================================
+\begin{frame}{Results II: conversational CLIR (Setups A--D)}
+  \begin{columns}[c]
+    \begin{column}{0.54\textwidth}
+      {\small\bfseries 70 test sessions (41 cross-lingual, 29 monolingual)}\\[3pt]
+      {\scriptsize
+      \begin{tabular}{l@{\hspace{6pt}}cc}
+        \toprule
+        \textbf{Reformulator} & \textbf{Cross R@10} & \textbf{Mono R@10}\\
+        \midrule
+        R0 raw & 0.000 & 0.000\\
+        R1 concat & \textbf{0.976} & \textbf{0.897}\\
+        R2 Qwen 0.5B & 0.415 & 0.483\\
+        R3 mt5 LoRA & 0.049 & 0.069\\
+        Oracle (gold) & 0.537 & 0.690\\
+        \bottomrule
+      \end{tabular}}\\[4pt]
+      \begin{itemize}\scriptsize
+        \item Raw follow-ups score \textbf{exactly zero} --- context is not optional
+        \item R1 even \textbf{beats the oracle} cross-lingually (0.976 vs.\ 0.537):
+              the code-switched system turn carries target-language passage
+              vocabulary straight into the dense encoder
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \centering
+      \includegraphics[width=\textwidth]{reformers_cross.png}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =====================================================================
+\section{Results: Generative Query Expansion}
+% =====================================================================
+\begin{frame}{Results III: generative query expansion}
+  {\small\bfseries 200 round-robin queries, BM25 over the English corpus}\par\vspace{3pt}
+  \begin{center}
+    \begin{tabular}{l@{\hspace{6pt}}c@{\hspace{6pt}}c@{\hspace{6pt}}c@{\hspace{6pt}}c}
+      \toprule
+      \textbf{Condition} & \textbf{R@10} & \textbf{MRR@10} & \textbf{R@50} & \textbf{MRR@50}\\
+      \midrule
+      original query            & 0.135 & 0.083 & 0.195 & 0.087\\
+      \textbf{translate only}   & \textbf{0.205} & \textbf{0.121} & \textbf{0.290} & \textbf{0.126}\\
+      E+T (expand $\rightarrow$ translate) & 0.175 & 0.094 & 0.290 & 0.098\\
+      T+E (translate $\rightarrow$ expand) & 0.115 & 0.045 & 0.220 & 0.050\\
+      pseudo only               & 0.075 & 0.027 & 0.170 & 0.032\\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \vspace{2pt}
+  \begin{itemize}\footnotesize
+    \item \textbf{Ordering confirmed}: E+T (0.175) beats T+E (0.115),
+          reproducing the reference paper and Ballesteros \& Croft ---
+          expand in the source language first, then translate
+    \item \textbf{Weakest baselines gain most}: Russian 0.000
+          $\rightarrow$ 0.273, Spanish 0.088 $\rightarrow$ 0.206, French
+          0.152 $\rightarrow$ 0.273 R@10 under E+T
+    \item \textbf{Scale threshold}: with a 0.5B generator, pseudo-documents
+          are noisier than clean translation alone
+          (0.205 vs.\ 0.175) --- unlike the paper's 8B--12B models
+  \end{itemize}
+\end{frame}
+
+% =====================================================================
+\section{Results: Re-Ranking and Significance}
+% =====================================================================
+\begin{frame}{Results IV: cross-encoder re-ranking + significance}
+  \begin{columns}[T]
+    \begin{column}{0.53\textwidth}
+      {\small\bfseries bge-reranker-v2-m3 over top-50 dense-ft}\\[3pt]
+      \begin{tabular}{l@{\hspace{3pt}}c@{\hspace{4pt}}c@{\hspace{6pt}}c@{\hspace{4pt}}c}
+        \toprule
+        \textbf{Pair} & \textbf{R@10} & \textbf{+rerank} & \textbf{MRR@10} & \textbf{+rerank}\\
+        \midrule
+        en$\rightarrow$en & 0.875 & 0.935 & 0.642 & 0.708\\
+        fr$\rightarrow$en & 0.740 & 0.830 & 0.526 & 0.584\\
+        es$\rightarrow$fr & 0.690 & 0.755 & 0.479 & 0.552\\
+        ru$\rightarrow$en & 0.660 & \textbf{0.790} & 0.419 & 0.542\\
+        hi$\rightarrow$en & 0.590 & 0.670 & 0.366 & 0.462\\
+        ar$\rightarrow$en & 0.505 & \textbf{0.625} & 0.316 & \textbf{0.456}\\
+        \bottomrule
+      \end{tabular}\\[3pt]
+      {\scriptsize Largest single-stage precision boost --- biggest gains
+      on the hardest cross-lingual directions.}
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      {\small\bfseries Paired bootstrap (10{,}000 resamples)}\\[3pt]
+      \begin{tabular}{l@{\hspace{3pt}}c@{\hspace{4pt}}c@{\hspace{4pt}}c}
+        \toprule
+        \textbf{Comparison} & \textbf{$\Delta$ R@10} & \textbf{95\% CI} & \textbf{$p$}\\
+        \midrule
+        dense-ft vs.\ dense-zs (cross-ling, $n{=}16{,}200$) & $-0.0067$ & $[-0.0125, -0.0008]$ & 0.026\\
+        R1 vs.\ R0 (cross-ling, $n{=}41$) & $+0.9756$ & $[0.9268, 1.0000]$ & $<$0.001\\
+        rerank vs.\ dense ($n{=}600$) & $+0.0908$ & $[0.0625, 0.1192]$ & $<$0.001\\
+        \bottomrule
+      \end{tabular}\\[3pt]
+      {\scriptsize LoRA fine-tuning on 510 sub-corpus pairs slightly
+      \emph{hurt} generalization (over-adaptation after step 125) ---
+      every other headline effect is significant.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =====================================================================
+\section{Conclusions and Limitations}
+% =====================================================================
+\begin{frame}{Conclusions and limitations}
+  \begin{enumerate}\small
+    \item \textbf{Dense transfers zero-shot}: multilingual-e5 dominates BM25
+          cross-lingually by an order of magnitude; BM25 stays competitive
+          only monolingually
+    \item \textbf{Naive fusion injects noise}: RRF with a collapsed lexical
+          run drags hybrid below pure dense on cross-script pairs
+    \item \textbf{Conversational follow-ups are unanswerable raw} (exactly
+          zero); \textbf{history concatenation is a powerful
+          reformulator} --- stronger than the gold rewrite itself
+    \item \textbf{E+T $>$ T+E reproduces at 0.5B}, but expansion did not
+          beat plain translation at this scale --- gains depend on
+          generator quality
+    \item \textbf{Cross-encoder re-ranking delivers the largest precision
+          gains} of any stage, especially on the hardest directions
+  \end{enumerate}
+  \vspace{3pt}
+  \begin{block}{Limitations}
+    \scriptsize Stride-sampled corpora (736{,}819/lang) with a 300k dense
+    sub-corpus; CL-mMARCO is synthetic (349/600 template sessions) and
+    judged programmatically, not by humans; 0.5B-class generator and
+    rewriters.
+  \end{block}
+\end{frame}
+
+% =====================================================================
+\section{Reproducibility}
+% =====================================================================
+\begin{frame}{Reproducibility and artifacts}
+  \begin{columns}[T]
+    \begin{column}{0.55\textwidth}
+      \begin{itemize}\small
+        \item One instrumented notebook, 40 stages, restartable ---
+              everything cached (indexes, sessions, rewrites, encodings)
+        \item \textbf{144 TREC run files} (36 pairs $\times$ 4 first-stage
+              systems), \textbf{77{,}760} per-query metric rows
+        \item 8 result tables, 4 plots, saved LoRA adapters, full
+              execution logs
+        \item Environment: single NVIDIA A100-SXM4-40GB (MIG 3g.20gb),
+              PyTorch 2.10.0+cu128, 526 min wall time
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \begin{block}{Repository}
+        \scriptsize github.com/Om1201/\allowbreak Information\_Retrieval\_Project\\[3pt]
+        \texttt{notebook.ipynb} --- full pipeline\\
+        \texttt{report/report.pdf} --- project report\\
+        \texttt{run\_artifacts\_20261201\_043445\_final/} --- archived
+        outputs\\
+        reference paper: arXiv:2511.19325
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =====================================================================
+% THANK YOU
+% =====================================================================
+\begin{frame}[plain]
+  \begin{center}
+    \vspace{1.2cm}
+    {\Huge\bfseries Thank you}\\[0.5cm]
+    \begin{tabular}{rl}
+      \textbf{Course:} & Information Retrieval (IT550) --- Prof.\ Dr.\ Sandip Modha\\
+      \textbf{By:} & Dev Trivedi (202301150) $\cdot$ Om Chavda (202301177)\\
+      \textbf{Dataset:} & mMARCO (Google-translation variant)\\
+      \textbf{Reference:} & Macmillan-Scott et al., arXiv:2511.19325\\
+    \end{tabular}
+  \end{center}
+\end{frame}
+
+\end{document}
